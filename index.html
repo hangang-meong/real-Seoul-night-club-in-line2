@@ -190,7 +190,7 @@ body.hudMini #st{max-width:calc(100% - 150px)}
 #mg.clear.low .djlanes .ln{border-right-color:rgba(255,255,255,.12)}
 #mg.clear.low :is(.djhead div,.vs>div){background:rgba(34,29,58,.38)}
 #mg.clear.low #mgX{background:rgba(43,37,70,.6)}
-#mg.clear.low .mgpad button[data-k]{opacity:.85}
+#mg.clear.low .mgpad button[data-k]{opacity:1}
 #mg.clear.low .mgbig{opacity:.88}
 /* minigames */
 #mg.low{align-items:end;background:transparent;pointer-events:none}
@@ -206,11 +206,16 @@ body.hudMini #st{max-width:calc(100% - 150px)}
 .arrows{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
 .arrows span{width:44px;height:44px;border:2px solid #000;border-radius:10px;display:grid;place-items:center;font:400 26px 'Black Han Sans';background:#2b2546}
 .d-L{--dc:#ff3d9a}.d-U{--dc:#33e1ff}.d-D{--dc:#ffd23f}.d-R{--dc:#7dff6a}
-.arrows span[class*="d-"]{background:var(--dc);color:#111;transition:transform .1s}
+.arrows span[class*="d-"]{background:rgba(10,8,22,.6);color:var(--dc);border:3px dashed var(--dc);transition:transform .1s;text-shadow:0 0 6px var(--dc)}
 .arrows span.cur{outline:3px solid #fff;outline-offset:2px;transform:scale(1.15)}
 .arrows span.ok{background:#3a3550!important;color:#8a84a8;transform:scale(.9)}
 .arrows span.bad{background:#e0344a!important;color:#fff}
-.mgpad button[data-k]{background:var(--dc);color:#111;opacity:.55;transition:transform .1s,opacity .1s}
+.mgpad button[data-k]{background:var(--dc);color:#111;opacity:1;border-bottom-width:6px;box-shadow:2px 3px 0 #000;transition:transform .1s,opacity .1s}
+.padhint{text-align:center;font:800 13px/1.2 'Noto Sans KR',sans-serif;color:#fff;margin:-2px 0 -4px;animation:hintBob .6s ease-in-out infinite alternate;text-shadow:0 1px 3px #000}
+@keyframes hintBob{to{transform:translateY(3px)}}
+.padhint.gone{animation:none;opacity:.55}
+.mgpad.nudge button[data-k]{animation:padNudge .25s ease-in-out 3 alternate}
+@keyframes padNudge{to{transform:translateY(-6px) scale(1.08)}}
 .mgpad button[data-k].next{opacity:1;outline:4px solid #fff;outline-offset:2px;transform:scale(1.1);animation:padPulse .5s ease-in-out infinite alternate}
 @keyframes padPulse{to{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.mgpad button[data-k].next{animation:none}}
@@ -237,7 +242,7 @@ body.hudMini #st{max-width:calc(100% - 150px)}
 .lane{position:relative;height:68px;border:2px solid #000;border-radius:12px;background:#15122a;overflow:hidden}
 .lane .hit{position:absolute;left:14px;top:7px;width:50px;height:50px;border:3px dashed #fff;border-radius:50%;opacity:.8}
 .lane .n{position:absolute;top:10px;left:-60px;width:44px;height:44px;margin-left:-22px;border:2px solid #000;border-radius:10px;display:grid;place-items:center;font:400 26px 'Black Han Sans';background:#8a5cff}
-.lane .n[class*="d-"]{background:var(--dc);color:#111}
+.lane .n[class*="d-"]{background:rgba(10,8,22,.65);color:var(--dc);border:3px dashed var(--dc);text-shadow:0 0 6px var(--dc)}
 .lane .n.miss{background:#e0344a!important;color:#fff}
 .lane .hit.tap{background:rgba(255,255,255,.12)}
 .lane .hit.flash{background:rgba(255,255,255,.5);box-shadow:0 0 18px #fff;border-style:solid}
@@ -296,6 +301,10 @@ body.hudMini #st{max-width:calc(100% - 150px)}
  #poleBtn{bottom:186px;min-height:44px;font-size:18px;padding:8px 18px}
 }
 @media (prefers-reduced-motion:reduce){.toast{animation:none}#flash{transition:none}}
+@media (max-width:760px),(pointer:coarse){
+ #mg{place-items:end center;align-items:end;justify-items:center;background:transparent;padding:0 8px 8px;overflow:hidden;pointer-events:none}
+ #mg>.card{pointer-events:auto;margin-bottom:0;max-height:calc(100% - 64px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+}
 </style>
 </head>
 <body>
@@ -1890,12 +1899,12 @@ function openMG(title,g,low){closeAll();if(MG)closeMG();MG=g;$('#touch').hidden=
 function closeMG(){if(!MG)return;const g=MG;MG=null;$('#mg').hidden=true;$('#mg').classList.remove('battle','clear');document.body.classList.remove('battling');$('#touch').hidden=!(coarse&&mode==='play');$('#keys').hidden=mode!=='play';if(g.end)g.end();}
 $('#mgX').onclick=closeMG;
 $('#poleBtn').onclick=()=>{if(mode==='play'&&player.state==='pole'&&!uiBlock()){openPoleCombo();$('#poleBtn').hidden=true;}};
-const padHTML=()=>`<div class="mgpad">${DK.map(k=>`<button class="d-${k}" data-k="${k}" aria-label="${ARW[k]}">${ARW[k]}</button>`).join('')}</div>`;
+const padHTML=()=>`<div class="padhint">👇 여기 아래 버튼을 눌러요${coarse?'':' (방향키도 OK)'}</div><div class="mgpad">${DK.map(k=>`<button class="d-${k}" data-k="${k}" aria-label="${ARW[k]}">${ARW[k]}</button>`).join('')}</div>`;
 function flashScreen(v){if(reduceMotion)return;const f=$('#flash');f.style.transition='none';f.style.opacity=v;requestAnimationFrame(()=>{f.style.transition='opacity .25s';f.style.opacity=0;});}
 function fxCls(el,cls,ms){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['_'+cls]);el['_'+cls]=setTimeout(()=>el.classList.remove(cls),ms);}
 function padNext(k){mgB().querySelectorAll('.mgpad button[data-k]').forEach(b=>b.classList.toggle('next',b.dataset.k===k));}
 {const mb=$('#mgB'),up=e=>{const b=e.target.closest('button[data-hold]');if(b&&MG&&MG.key)MG.key('Space',false);};
- mb.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!MG||!MG.key)return;if(b.dataset.k){e.preventDefault();MG.key('dir:'+b.dataset.k,true);}else if(b.dataset.hold){e.preventDefault();MG.key('Space',true);try{b.setPointerCapture(e.pointerId);}catch(_){}}});
+ mb.addEventListener('pointerdown',e=>{const gh=e.target.closest('.arrows span[class*="d-"],.lane .n[class*="d-"]');if(gh&&MG&&MG.key){const k=(gh.className.match(/d-([LUDR])/)||[])[1];if(k){e.preventDefault();MG.key('dir:'+k,true);const pb=mgB().querySelector(`.mgpad button[data-k="${k}"]`);if(pb)fxCls(pb,'press',120);const pad=mgB().querySelector('.mgpad');if(pad&&!MG._nudged){MG._nudged=1;fxCls(pad,'nudge',800);toast('👇 아래 버튼을 누르면 더 편해요!');}}return;}const b=e.target.closest('button');if(!b||!MG||!MG.key)return;if(b.dataset.k){e.preventDefault();MG.key('dir:'+b.dataset.k,true);const h=mgB().querySelector('.padhint');if(h)h.classList.add('gone');}else if(b.dataset.hold){e.preventDefault();MG.key('Space',true);try{b.setPointerCapture(e.pointerId);}catch(_){}}});
  mb.addEventListener('pointerup',up);mb.addEventListener('pointercancel',up);
  mb.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&MG&&MG.act)MG.act(b.dataset.act);});}
 function gather(x,z,count,dur){const ci=carOf(x);guests().filter(n=>n.task==='watch').forEach(n=>{n.taskT=Math.max(n.taskT,dur);n.watch={x,z};});
