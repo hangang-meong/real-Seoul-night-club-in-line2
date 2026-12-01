@@ -241,6 +241,10 @@ body.hudMini #st{max-width:calc(100% - 150px)}
 .lane .n.miss{background:#e0344a!important;color:#fff}
 .lane .hit.tap{background:rgba(255,255,255,.12)}
 .lane .hit.flash{background:rgba(255,255,255,.5);box-shadow:0 0 18px #fff;border-style:solid}
+@media (max-width:760px),(pointer:coarse){
+ .modal{place-items:start center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 0}
+ .modal>.card{margin-bottom:210px}
+}
 @media (max-width:760px){
  #mgCard{padding:12px;gap:8px}
  .djlanes{height:180px}
@@ -343,7 +347,7 @@ body.hudMini #st{max-width:calc(100% - 150px)}
 </aside>
 
 <div id="bar" class="modal" hidden><div class="card panel" role="dialog" aria-labelledby="barName">
-  <div class="row"><h3 id="barName">포차 막차</h3><span>지갑 <b id="barWallet"></b></span></div>
+  <div class="row"><h3 id="barName">심해 바</h3><span>지갑 <b id="barWallet"></b></span></div>
   <div id="drinks" style="display:grid;gap:8px"></div>
   <div class="opts"><button class="chip" id="barSomaek">소맥 말기 게임</button><button class="chip" id="barCap">병뚜껑 날리기</button></div>
   <div class="opts"><button class="chip" id="barRound">이 칸에 한 잔씩 돌리기</button><button class="chip" data-close>닫기 Esc</button></div>
@@ -758,7 +762,7 @@ function updateSea(dt){const fx=seaFocus(),drift=trainSp,cp=camera.position;upda
  for(let i=0;i<SNOW;i++){const j=i*3;snowPos[j]-=drift*dt*0.9;snowPos[j+1]-=0.05*dt;if(snowPos[j]<fx-30||snowPos[j]>fx+30||snowPos[j+1]<-8)snowSpot(i,snowPos[j]<fx-30?fx+28:fx);}
  snowGeo.attributes.position.needsUpdate=true;}
 function refreshStation(){stName=STATIONS[club.st];try{drawLED();}catch(e){}const cv=stA.image;drawStation(cv.getContext('2d'),cv.width,cv.height);stA.needsUpdate=true;stB.needsUpdate=true;}
-const ADS=[['#1b1f5e','#9fdcff','심해 2호선 ABYSS 02','수심 4000m, 막차가 없다'],['#ff3d9a','#fff','끝칸 포차 영업중','소주 · 맥주 · 위스키'],['#ffd23f','#151320','폴댄스 원데이','기둥 잡고 한 바퀴, 오늘 밤 무료']].map(([bg,fg,t,s])=>new THREE.MeshBasicMaterial({map:canvasTex(512,140,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='54px "Black Han Sans",sans-serif';x.textBaseline='middle';x.fillText(t,24,52);x.font='700 26px "Noto Sans KR",sans-serif';x.fillText(s,26,108);x.lineWidth=8;x.strokeStyle='#000';x.strokeRect(0,0,w,h);})}));
+const ADS=[['#1b1f5e','#9fdcff','심해 2호선 ABYSS 02','수심 4000m, 막차가 없다'],['#ff3d9a','#fff','끝칸 심해 바 영업중','소주 · 맥주 · 위스키 · 야광봉'],['#ffd23f','#151320','폴댄스 원데이','기둥 잡고 한 바퀴, 오늘 밤 무료']].map(([bg,fg,t,s])=>new THREE.MeshBasicMaterial({map:canvasTex(512,140,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font='54px "Black Han Sans",sans-serif';x.textBaseline='middle';x.fillText(t,24,52);x.font='700 26px "Noto Sans KR",sans-serif';x.fillText(s,26,108);x.lineWidth=8;x.strokeStyle='#000';x.strokeRect(0,0,w,h);})}));
 const ROUTE_MAT=new THREE.MeshBasicMaterial({map:canvasTex(512,140,(x,w,h)=>{x.fillStyle='#0b1030';x.fillRect(0,0,w,h);x.fillStyle='#9fdcff';x.font='22px "Black Han Sans",sans-serif';x.textBaseline='middle';x.fillText('심해 2호선 ABYSS LINE 02 노선도',16,20);
  x.strokeStyle='#33e1ff';x.lineWidth=6;rr(x,26,44,w-52,70,35);x.stroke();
  STATIONS.forEach((n,k)=>{const t=k/STATIONS.length,per=2*(w-52-70)+2*Math.PI*35;let d=t*per,px,py;const L=w-52-70;if(d<L){px=61+d;py=44;}else if((d-=L)<Math.PI*35){const a=-Math.PI/2+d/35;px=w-61+Math.cos(a)*35;py=79+Math.sin(a)*35;}else if((d-=Math.PI*35)<L){px=w-61-d;py=114;}else{d-=L;const a=Math.PI/2+d/35;px=61+Math.cos(a)*35;py=79+Math.sin(a)*35;}
@@ -844,7 +848,7 @@ for(let i=0;i<NCARS;i++){
     if(t===0)mesh(G.cyl(0.035,0.04,0.22,8),toon('#2fae5a'),trainG,endX-s*0.18,y+0.13,z);
     else if(t===1)mesh(G.cyl(0.035,0.04,0.25,8),toon('#7a3d12'),trainG,endX-s*0.18,y+0.145,z);
     else mesh(G.box(0.08,0.2,0.08),toon('#d58a2a','#3a1d05'),trainG,endX-s*0.18,y+0.12,z);}}
-  const name=s<0?'포차 막차':'BAR 첫차';
+  const name=s<0?'심해 바':'BAR 첫차';
   mesh(G.plane(1.8,0.45),signMat(name),trainG,endX-s*0.07,2.02,0).rotation.y=s<0?Math.PI/2:-Math.PI/2;
   for(const z of[-1.3,-0.3,0.55]){mesh(G.cyl(0.16,0.16,0.06),M.red,trainG,cX-s*0.62,0.72,z,true,0.012);mesh(G.cyl(0.03,0.03,0.7,8),M.chrome,trainG,cX-s*0.62,0.35,z);}
   BARS.push({s,endX,cX,frontX:cX-s*0.72,name,face:s*Math.PI/2,staff:[],busy:0});
@@ -1837,7 +1841,7 @@ function doHit(c){if(c.dead)return;c.hp=(c.hp===undefined?3:c.hp)-1;hitSfx(c);fl
 function kill(c){c.dead=true;let i=sea.indexOf(c);if(i>=0){sea.splice(i,1);if(!c.giant)setTimeout(()=>addCreature(pickType(),seaFocus()+(Math.random()<0.5?-1:1)*rnd(26,36)),6000);}i=intruders.indexOf(c);if(i>=0)intruders.splice(i,1);i=stGuests.indexOf(c);if(i>=0)stGuests.splice(i,1);
  if(c.label)c.label.visible=false;dying.push({c,t:0,s0:c.g.scale.x,y0:c.g.position.y});deathSfx();kills++;setTimeout(()=>{crowdCheer(0.9,1.4);if(!player.swim)crowdWhoop(2);},900);
  toast(`💥 ${KO[c.type]||'심해 생물'} 퇴치! (오늘 ${kills}마리)`,'hot');showBubble(player,pick(['야광봉 맛 좀 봐라!','미안해… 근데 시원하다','심해 사냥꾼 등장!']));}
-function hitAction(){if(!player.weapon){toast('포차(끝칸 바)에서 야광봉을 사면 때릴 수 있어요!');return;}if(hitCD>0)return;hitCD=0.4;player.swingT=0.35;swingSfx();const c=hitTarget();if(c){if(!c.isIntr||true)player.rot=Math.atan2(c.g.position.x-player.pos.x,c.g.position.z-player.pos.z);setTimeout(()=>doHit(c),110);}}
+function hitAction(){if(!player.weapon){toast('끝칸 심해 바에서 야광봉을 사면 때릴 수 있어요!');return;}if(hitCD>0)return;hitCD=0.4;player.swingT=0.35;swingSfx();const c=hitTarget();if(c){if(!c.isIntr||true)player.rot=Math.atan2(c.g.position.x-player.pos.x,c.g.position.z-player.pos.z);setTimeout(()=>doHit(c),110);}}
 function updateHits(dt){hitCD=Math.max(0,hitCD-dt);
  for(let i=hurtList.length-1;i>=0;i--){const c=hurtList[i];if(c.dead&&!dying.find(d=>d.c===c)){hurtList.splice(i,1);continue;}const g=c.g,p=g.position;
   if(c.isIntr){c.kbo.x+=c.kbv.x*dt;c.kbo.y+=c.kbv.y*dt;c.kbo.z+=c.kbv.z*dt;p.x+=c.kbo.x;p.y+=c.kbo.y;p.z=clamp(p.z+c.kbo.z,-1.3,1.3);c.kbo.x*=Math.pow(0.02,dt);c.kbo.y*=Math.pow(0.02,dt);c.kbo.z*=Math.pow(0.02,dt);}
